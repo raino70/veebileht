@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MM 2026 Ennustused</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;600&display=swap');
+
+  :root {
+    --pitch: #1a3a2a;
+    --pitch-mid: #0f2318;
+    --pitch-dark: #081510;
+    --green: #22c55e;
+    --green-dim: #16a34a;
+    --gold: #f59e0b;
+    --silver: #94a3b8;
+    --white: #f0fdf4;
+    --muted: #6b7280;
+    --row-odd: rgba(255,255,255,0.03);
+    --row-hover: rgba(34,197,94,0.07);
+    --border: rgba(34,197,94,0.15);
+    --input-bg: rgba(255,255,255,0.05);
+    --input-border: rgba(34,197,94,0.25);
+    --input-focus: rgba(34,197,94,0.5);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--pitch-dark);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* === HEADER === */
+  header {
+    background: var(--pitch-mid);
+    border-bottom: 2px solid var(--green);
+    padding: 28px 32px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 80px,
+      rgba(34,197,94,0.03) 80px,
+      rgba(34,197,94,0.03) 81px
+    );
+    pointer-events: none;
+  }
+  .header-inner { position: relative; z-index: 1; }
+  .header-top { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .badge {
+    background: var(--green);
+    color: var(--pitch-dark);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: 6px;
+    display: inline-block;
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    letter-spacing: 3px;
+    line-height: 1;
+    color: var(--white);
+  }
+  h1 span { color: var(--green); }
+
+  /* === SCOREBOARD === */
+  .scoreboard {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .score-card {
+    background: var(--pitch);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 24px;
+    min-width: 160px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--green);
+  }
+  .score-card.angelika::after { background: #a78bfa; }
+  .score-card.raino::after { background: #38bdf8; }
+  .score-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .score-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+  .score-card.angelika .score-name { color: #a78bfa; }
+  .score-card.raino .score-name { color: #38bdf8; }
+  .score-total {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+  }
+  .score-breakdown {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-family: 'Roboto Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  /* === MAIN === */
+  main {
+    padding: 28px 16px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* === TABLE WRAPPER === */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--pitch-mid);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+  }
+
+  thead th {
+    background: var(--pitch);
+    padding: 12px 10px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th.section-games { text-align: left; }
+  .th-group {
+    border-left: 1px solid var(--border);
+    color: var(--green);
+  }
+  .th-sub {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+  tbody tr:nth-child(odd) { background: var(--row-odd); }
+  tbody tr:hover { background: var(--row-hover); }
+  tbody tr.total-row { background: transparent !important; border: none; height: 6px; }
+
+  td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    text-align: center;
+  }
+  td.game-col { text-align: left; }
+
+  /* === INPUTS === */
+  .team-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .team-sep {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  input[type="text"], input[type="number"] {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 5px;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 6px 8px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    width: 100%;
+  }
+  input[type="text"]::placeholder,
+  input[type="number"]::placeholder {
+    color: rgba(255,255,255,0.2);
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--input-focus);
+    background: rgba(34,197,94,0.06);
+  }
+  input[type="text"].team-home { width: 90px; }
+  input[type="text"].team-away { width: 90px; }
+
+  .score-input-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .score-input-wrap input[type="number"] {
+    width: 40px;
+    text-align: center;
+    font-family: 'Roboto Mono', monospace;
+    font-weight: 600;
+    padding: 6px 4px;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .score-colon {
+    color: var(--muted);
+    font-family: 'Roboto Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .pred-cell { border-left: 1px solid var(--border); }
+  .pred-cell.angelika input:focus { border-color: rgba(167,139,250,0.6); background: rgba(167,139,250,0.06); }
+  .pred-cell.raino input:focus { border-color: rgba(56,189,248,0.6); background: rgba(56,189,248,0.06); }
+  .result-cell { border-left: 1px solid var(--border); }
+  .points-cell { border-left: 1px solid var(--border); }
+
+  /* === POINTS DISPLAY === */
+  .pts-wrap {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+  }
+  .pts-badge {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+  }
+  .pts-badge.p0 { color: var(--muted); background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); }
+  .pts-badge.p1 { color: #fbbf24; background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.25); }
+  .pts-badge.p2 { color: #34d399; background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.3); }
+  .pts-badge.p4 { color: #f0fdf4; background: rgba(34,197,94,0.2); border-color: var(--green); box-shadow: 0 0 10px rgba(34,197,94,0.25); }
+  .pts-badge.p-empty { color: transparent; background: transparent; border-color: transparent; }
+
+  .pts-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 2px;
+  }
+  .pts-person { display: flex; flex-direction: column; align-items: center; }
+  .pts-name {
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .pts-name.angelika { color: #a78bfa; }
+  .pts-name.raino { color: #38bdf8; }
+
+  /* === ADD ROW BUTTON === */
+  .add-row-wrap {
+    padding: 16px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+  .btn-add {
+    background: none;
+    border: 1px dashed var(--input-border);
+    color: var(--green);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: background 0.15s, border-color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-add:hover {
+    background: rgba(34,197,94,0.08);
+    border-color: var(--green);
+  }
+  .btn-add svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* === LEGEND === */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding: 14px 16px;
+    background: var(--pitch-mid);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-badge {
+    font-family: 'Roboto Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* === ROW NUMBER === */
+  .row-num {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    width: 24px;
+    text-align: center;
+  }
+
+  /* Delete button */
+  .btn-del {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.15);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    line-height: 1;
+    transition: color 0.15s, background 0.15s;
+    font-size: 14px;
+  }
+  .btn-del:hover { color: #f87171; background: rgba(248,113,113,0.1); }
+
+  /* === SAVE BAR === */
+  .save-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .btn-save, .btn-clear {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn-save {
+    background: var(--green);
+    color: var(--pitch-dark);
+  }
+  .btn-save:hover { background: #16a34a; }
+  .btn-save:disabled { opacity: 0.5; cursor: default; }
+  .btn-clear {
+    background: rgba(248,113,113,0.12);
+    color: #f87171;
+    border: 1px solid rgba(248,113,113,0.25);
+  }
+  .btn-clear:hover { background: rgba(248,113,113,0.22); }
+  .save-status {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Roboto Mono', monospace;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .save-status.visible { opacity: 1; }
+  .save-status.ok { color: var(--green); }
+  .save-status.err { color: #f87171; }
+  .autosave-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+    margin-right: 4px;
+    transition: background 0.3s;
+  }
+  .autosave-dot.saved { background: var(--green); }
+
+  /* === SAVE BAR === */
+  .save-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .btn-save, .btn-clear {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn-save { background: var(--green); color: var(--pitch-dark); }
+  .btn-save:hover { background: #16a34a; }
+  .btn-clear { background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.25); }
+  .btn-clear:hover { background: rgba(248,113,113,0.22); }
+  .save-status {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Roboto Mono', monospace;
+    opacity: 0;
+    transition: opacity 0.4s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .save-status.visible { opacity: 1; }
+  .save-status.ok { color: var(--green); }
+  .save-status.err { color: #f87171; }
+  .autosave-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .autosave-dot.saved { background: var(--green); }
+
+  @media (max-width: 600px) {
+    header { padding: 20px 16px 16px; }
+    .score-card { min-width: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge">⚽ FIFA WORLD CUP 2026</div>
+    <div class="save-bar">
+      <button class="btn-save" onclick="saveData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Salvesta
+      </button>
+      <button class="btn-clear" onclick="clearData()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Tühjenda kõik
+      </button>
+      <span id="save-status" class="save-status">
+        <span class="autosave-dot" id="autosave-dot"></span>
+        <span id="save-status-text"></span>
+      </span>
+    </div>
+    <div class="header-top">
+      <h1>MM <span>Ennustused</span></h1>
+    </div>
+    <div class="save-bar">
+      <button class="btn-save" onclick="saveData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Salvesta
+      </button>
+      <button class="btn-clear" onclick="clearData()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Tühjenda kõik
+      </button>
+      <span id="save-status" class="save-status">
+        <span class="autosave-dot" id="autosave-dot"></span>
+        <span id="save-status-text"></span>
+      </span>
+    </div>
+    <div class="scoreboard">
+      <div class="score-card angelika">
+        <div class="score-label">Ennustaja</div>
+        <div class="score-name">Angelika</div>
+        <div class="score-total" id="total-a">0</div>
+        <div class="score-breakdown" id="breakdown-a">— punkti</div>
+      </div>
+      <div class="score-card raino">
+        <div class="score-label">Ennustaja</div>
+        <div class="score-name">Raino</div>
+        <div class="score-total" id="total-r">0</div>
+        <div class="score-breakdown" id="breakdown-r">— punkti</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="table-wrap">
+    <table id="pred-table">
+      <thead>
+        <tr>
+          <th style="width:28px"></th>
+          <th class="section-games" colspan="2">Mäng</th>
+          <th class="th-group" colspan="2" style="border-left:1px solid var(--border)">
+            <div>Angelika</div>
+            <div class="th-sub">Ennustus</div>
+          </th>
+          <th class="th-group" colspan="2" style="border-left:1px solid var(--border)">
+            <div>Raino</div>
+            <div class="th-sub">Ennustus</div>
+          </th>
+          <th class="th-group" colspan="2" style="border-left:1px solid var(--border)">
+            <div>Tegelik</div>
+            <div class="th-sub">Tulemus</div>
+          </th>
+          <th class="th-group" style="border-left:1px solid var(--border)">Punktid</th>
+          <th style="width:28px"></th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+      </tbody>
+    </table>
+    <div class="add-row-wrap">
+      <button class="btn-add" onclick="addRow()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        Lisa mäng
+      </button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-badge pts-badge p0">0</div>
+      <span>Vale ennustus</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-badge pts-badge p1">1</div>
+      <span>Õige võitja</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-badge pts-badge p2">2</div>
+      <span>Õige võitja + õige väravate vahe</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-badge pts-badge p4">4</div>
+      <span>Täpne tulemus</span>
+    </div>
+  </div>
+</main>
+
+<script>
+  let rowCount = 0;
+
+  function addRow(homeVal='', awayVal='', ah1='', ah2='', rh1='', rh2='', reh1='', reh2='') {
+    rowCount++;
+    const idx = rowCount;
+    const tbody = document.getElementById('rows');
+    const tr = document.createElement('tr');
+    tr.dataset.row = idx;
+    tr.innerHTML = `
+      <td class="row-num">${idx}</td>
+      <td class="game-col" colspan="2">
+        <div class="team-wrap">
+          <input type="text" class="team-home" placeholder="Meeskond 1" value="${homeVal}" oninput="recalc(${idx})">
+          <span class="team-sep">vs</span>
+          <input type="text" class="team-away" placeholder="Meeskond 2" value="${awayVal}" oninput="recalc(${idx})">
+        </div>
+      </td>
+      <td class="pred-cell angelika" colspan="2">
+        <div class="score-input-wrap">
+          <input type="number" min="0" placeholder="0" value="${ah1}" oninput="recalc(${idx})">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" placeholder="0" value="${ah2}" oninput="recalc(${idx})">
+        </div>
+      </td>
+      <td class="pred-cell raino" colspan="2">
+        <div class="score-input-wrap">
+          <input type="number" min="0" placeholder="0" value="${rh1}" oninput="recalc(${idx})">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" placeholder="0" value="${rh2}" oninput="recalc(${idx})">
+        </div>
+      </td>
+      <td class="result-cell" colspan="2">
+        <div class="score-input-wrap">
+          <input type="number" min="0" placeholder="—" value="${reh1}" oninput="recalc(${idx})">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" placeholder="—" value="${reh2}" oninput="recalc(${idx})">
+        </div>
+      </td>
+      <td class="points-cell">
+        <div class="pts-wrap" id="pts-${idx}">
+          <div class="pts-person">
+            <div class="pts-name angelika">A</div>
+            <div class="pts-badge p-empty" id="pts-a-${idx}">—</div>
+          </div>
+          <div class="pts-person">
+            <div class="pts-name raino">R</div>
+            <div class="pts-badge p-empty" id="pts-r-${idx}">—</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <button class="btn-del" onclick="deleteRow(${idx})" title="Kustuta">✕</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+    renumberRows();
+    recalc(idx);
+  }
+
+  function deleteRow(idx) {
+    const tr = document.querySelector(`tr[data-row="${idx}"]`);
+    if (tr) tr.remove();
+    renumberRows();
+    updateTotals();
+  }
+
+  function renumberRows() {
+    const rows = document.querySelectorAll('#rows tr[data-row]');
+    rows.forEach((tr, i) => {
+      const numCell = tr.querySelector('.row-num');
+      if (numCell) numCell.textContent = i + 1;
+    });
+  }
+
+  function getScore(g1, g2) {
+    // returns: sign of result (home win=1, draw=0, away=-1)
+    if (g1 > g2) return 1;
+    if (g1 < g2) return -1;
+    return 0;
+  }
+
+  function calcPoints(predH, predA, realH, realA) {
+    // Exact match
+    if (predH === realH && predA === realA) return 4;
+    const predSign = getScore(predH, predA);
+    const realSign = getScore(realH, realA);
+    if (predSign !== realSign) return 0;
+    // correct winner — check goal difference
+    const predDiff = predH - predA;
+    const realDiff = realH - realA;
+    if (predDiff === realDiff) return 2;
+    return 1;
+  }
+
+  function recalc(idx) {
+    const tr = document.querySelector(`tr[data-row="${idx}"]`);
+    if (!tr) return;
+    const inputs = tr.querySelectorAll('input[type="number"]');
+    // [ah1, ah2, rh1, rh2, reh1, reh2]
+    const vals = Array.from(inputs).map(i => i.value.trim() === '' ? null : parseInt(i.value));
+    const [ah1, ah2, rh1, rh2, reh1, reh2] = vals;
+
+    const badgeA = document.getElementById(`pts-a-${idx}`);
+    const badgeR = document.getElementById(`pts-r-${idx}`);
+
+    const hasResult = reh1 !== null && reh2 !== null;
+
+    function setBadge(el, pts) {
+      el.className = `pts-badge p${pts}`;
+      el.textContent = pts;
+    }
+
+    if (!hasResult) {
+      badgeA.className = 'pts-badge p-empty';
+      badgeA.textContent = '—';
+      badgeR.className = 'pts-badge p-empty';
+      badgeR.textContent = '—';
+    } else {
+      if (ah1 !== null && ah2 !== null) {
+        setBadge(badgeA, calcPoints(ah1, ah2, reh1, reh2));
+      } else {
+        badgeA.className = 'pts-badge p-empty';
+        badgeA.textContent = '—';
+      }
+      if (rh1 !== null && rh2 !== null) {
+        setBadge(badgeR, calcPoints(rh1, rh2, reh1, reh2));
+      } else {
+        badgeR.className = 'pts-badge p-empty';
+        badgeR.textContent = '—';
+      }
+    }
+
+    updateTotals();
+  }
+
+  function updateTotals() {
+    let totalA = 0, totalR = 0;
+    let countA = 0, countR = 0;
+    let breakdown4A=0, breakdown2A=0, breakdown1A=0;
+    let breakdown4R=0, breakdown2R=0, breakdown1R=0;
+
+    document.querySelectorAll('#rows tr[data-row]').forEach(tr => {
+      const idx = tr.dataset.row;
+      const ba = document.getElementById(`pts-a-${idx}`);
+      const br = document.getElementById(`pts-r-${idx}`);
+      if (ba && !ba.classList.contains('p-empty')) {
+        const v = parseInt(ba.textContent);
+        totalA += v; countA++;
+        if(v===4)breakdown4A++;else if(v===2)breakdown2A++;else if(v===1)breakdown1A++;
+      }
+      if (br && !br.classList.contains('p-empty')) {
+        const v = parseInt(br.textContent);
+        totalR += v; countR++;
+        if(v===4)breakdown4R++;else if(v===2)breakdown2R++;else if(v===1)breakdown1R++;
+      }
+    });
+
+    document.getElementById('total-a').textContent = totalA;
+    document.getElementById('total-r').textContent = totalR;
+
+    function breakdownText(p4,p2,p1,count) {
+      if (count === 0) return '— punkti';
+      const parts = [];
+      if(p4) parts.push(`${p4}×täpne`);
+      if(p2) parts.push(`${p2}×vahe`);
+      if(p1) parts.push(`${p1}×võitja`);
+      return parts.length ? parts.join(' · ') : `${count} ennustust · 0 pts`;
+    }
+
+    document.getElementById('breakdown-a').textContent = breakdownText(breakdown4A,breakdown2A,breakdown1A,countA);
+    document.getElementById('breakdown-r').textContent = breakdownText(breakdown4R,breakdown2R,breakdown1R,countR);
+  }
+
+  const STORAGE_KEY = 'mm2026_ennustused';
+  let autoSaveTimer = null;
+
+  function collectData() {
+    const rows = [];
+    document.querySelectorAll('#rows tr[data-row]').forEach(tr => {
+      const texts = tr.querySelectorAll('input[type="text"]');
+      const nums = tr.querySelectorAll('input[type="number"]');
+      rows.push({
+        home:  texts[0]?.value || '',
+        away:  texts[1]?.value || '',
+        ah1:   nums[0]?.value || '',
+        ah2:   nums[1]?.value || '',
+        rh1:   nums[2]?.value || '',
+        rh2:   nums[3]?.value || '',
+        reh1:  nums[4]?.value || '',
+        reh2:  nums[5]?.value || '',
+      });
+    });
+    return rows;
+  }
+
+  function saveData() {
+    try {
+      const data = { rows: collectData(), savedAt: new Date().toISOString() };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      showStatus('Salvestatud ✓', 'ok');
+      setDot(true);
+    } catch(e) {
+      showStatus('Viga salvestamisel', 'err');
+    }
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data.rows || !data.rows.length) return false;
+      data.rows.forEach(r => addRow(r.home, r.away, r.ah1, r.ah2, r.rh1, r.rh2, r.reh1, r.reh2));
+      const d = new Date(data.savedAt);
+      const fmt = d.toLocaleDateString('et-EE') + ' ' + d.toLocaleTimeString('et-EE', {hour:'2-digit', minute:'2-digit'});
+      showStatus('Laetud: ' + fmt, 'ok');
+      setDot(true);
+      return true;
+    } catch(e) {
+      return false;
+    }
+  }
+
+  function clearData() {
+    if (!confirm('Kas oled kindel? Kõik andmed kustutatakse ja seda ei saa tagasi võtta.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById('rows').innerHTML = '';
+    rowCount = 0;
+    addRow(); addRow(); addRow();
+    showStatus('Kustutatud', 'err');
+    setDot(false);
+  }
+
+  // Auto-save 1.5s after last input
+  const observer = new MutationObserver(() => {
+    document.querySelectorAll('#rows input').forEach(inp => {
+      if (!inp.dataset.observed) {
+        inp.dataset.observed = '1';
+        inp.addEventListener('input', () => {
+          setDot(false);
+          clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(saveData, 1500);
+        });
+      }
+    });
+  });
+  observer.observe(document.getElementById('rows'), { childList: true, subtree: true });
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('save-status');
+    const txt = document.getElementById('save-status-text');
+    txt.textContent = msg;
+    el.className = 'save-status visible ' + type;
+    clearTimeout(el._hide);
+    el._hide = setTimeout(() => { el.classList.remove('visible'); }, 3500);
+  }
+
+  function setDot(saved) {
+    const dot = document.getElementById('autosave-dot');
+    dot.className = 'autosave-dot' + (saved ? ' saved' : '');
+  }
+
+  // Init
+  const loaded = loadData();
+  if (!loaded) {
+    addRow(); addRow(); addRow();
+  }
+</script>
+</body>
+</html>
